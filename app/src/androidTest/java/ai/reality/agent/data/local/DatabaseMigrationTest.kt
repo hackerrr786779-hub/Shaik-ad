@@ -6,6 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ai.reality.agent.data.repository.RoomChatRepository
 import ai.reality.agent.data.repository.RoomMemoryRepository
+import ai.reality.agent.data.repository.RoomCodingProjectRepository
+import ai.reality.agent.domain.model.ProjectType
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -14,7 +16,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class DatabaseMigrationTest {
     @Test
-    fun migrationPreservesPhaseOneConversationAndCreatesMemoryStorage() = runBlocking {
+    fun migrationsPreservePhaseOneDataAndCreatePhaseThreeWorkspaceStorage() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         context.deleteDatabase(DATABASE_NAME)
         context.openOrCreateDatabase(DATABASE_NAME, Context.MODE_PRIVATE, null).use { db ->
@@ -40,14 +42,20 @@ class DatabaseMigrationTest {
         }
 
         val database = Room.databaseBuilder(context, RealityDatabase::class.java, DATABASE_NAME)
-            .addMigrations(RealityDatabase.MIGRATION_1_2)
+            .addMigrations(RealityDatabase.MIGRATION_1_2, RealityDatabase.MIGRATION_2_3)
             .build()
         try {
             val chatRepository = RoomChatRepository(database.conversationDao(), database.messageDao())
             val memoryRepository = RoomMemoryRepository(database.memoryDao())
+            val codingRepository = RoomCodingProjectRepository(database.codingProjectDao(), database.codingTaskDao())
             assertEquals("kept message", chatRepository.getMessages(1).single().content)
             assertEquals(1L, memoryRepository.addMemory("User-approved memory"))
             assertEquals("User-approved memory", memoryRepository.findRelevant("memory").single().content)
+            val project = codingRepository.createProject("local-device", "Migrated project", "", ProjectType.PYTHON)
+            assertEquals(
+                project.id,
+                codingRepository.findProject(project.id, "local-device")?.id,
+            )
         } finally {
             database.close()
             context.deleteDatabase(DATABASE_NAME)

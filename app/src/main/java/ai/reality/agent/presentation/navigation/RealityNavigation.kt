@@ -12,10 +12,14 @@ import ai.reality.agent.RealityApplication
 import ai.reality.agent.presentation.chat.ChatScreen
 import ai.reality.agent.presentation.chat.ChatViewModel
 import ai.reality.agent.presentation.chat.ChatViewModelFactory
+import ai.reality.agent.domain.coding.LocalDeviceUserScope
 import ai.reality.agent.presentation.actions.ActionsScreen
 import ai.reality.agent.presentation.actions.ActionsViewModel
 import ai.reality.agent.presentation.actions.ActionsViewModelFactory
 import ai.reality.agent.presentation.dashboard.DashboardScreen
+import ai.reality.agent.presentation.coding.CodingAgentScreen
+import ai.reality.agent.presentation.coding.CodingAgentViewModel
+import ai.reality.agent.presentation.coding.CodingAgentViewModelFactory
 import ai.reality.agent.presentation.memory.MemoryScreen
 import ai.reality.agent.presentation.memory.MemoryViewModel
 import ai.reality.agent.presentation.memory.MemoryViewModelFactory
@@ -32,6 +36,7 @@ fun RealityNavigation(application: RealityApplication) {
                 onOpenMemory = { navController.navigate("memory") },
                 onOpenSettings = { navController.navigate("settings") },
                 onOpenActions = { navController.navigate("actions") },
+                onOpenCodingAgent = { navController.navigate("coding") },
                 onOpenPlannedFeature = { navController.navigate("planned/${Uri.encode(it)}") },
             )
         }
@@ -59,6 +64,24 @@ fun RealityNavigation(application: RealityApplication) {
                 factory = ActionsViewModelFactory(application.taskEngine),
             )
             ActionsScreen(actionsViewModel) { navController.popBackStack() }
+        }
+        composable("coding") {
+            val codingViewModel: CodingAgentViewModel = viewModel(
+                factory = CodingAgentViewModelFactory(
+                    application,
+                    application.codingAgentService,
+                    application.codingRepository,
+                    application.codingRepository,
+                    application.projectFileStore,
+                    LocalDeviceUserScope,
+                ),
+            )
+            CodingAgentScreen(
+                viewModel = codingViewModel,
+                settings = application.settingsRepository,
+                onOpenSettings = { navController.navigate("settings") },
+                onBack = { navController.popBackStack() },
+            )
         }
         composable("settings") {
             SettingsScreen(

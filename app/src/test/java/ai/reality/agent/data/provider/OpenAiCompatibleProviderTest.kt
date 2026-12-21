@@ -2,6 +2,7 @@ package ai.reality.agent.data.provider
 
 import ai.reality.agent.domain.chat.AiProviderException
 import ai.reality.agent.domain.chat.AiRequest
+import ai.reality.agent.domain.chat.AiResponseFormat
 import ai.reality.agent.domain.chat.AiTurn
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -71,6 +72,27 @@ class OpenAiCompatibleProviderTest {
     }
 
     @Test
+    fun requestsJsonObjectResponseWhenCallerUsesStructuredTools() = runTest {
+        var capturedBody = ""
+        val provider = OpenAiCompatibleProvider(
+            OpenAiConfig("https://example.com/chat", "model", "test-only"),
+            AiHttpTransport { _, _, body ->
+                capturedBody = body
+                HttpResult(200, """{"choices":[{"message":{"content":"{}"}}]}""")
+            },
+        )
+
+        provider.replyTo(
+            AiRequest(
+                listOf(AiTurn("user", "Return a JSON object")),
+                responseFormat = AiResponseFormat.JSON_OBJECT,
+            ),
+        )
+
+        assertTrue(capturedBody.contains(""""response_format":{"type":"json_object"}"""))
+    }
+
+    @Test
     fun mapsUnauthorizedAndMalformedResponsesToSafeErrors() = runTest {
         val unauthorized = OpenAiCompatibleProvider(
             OpenAiConfig("https://example.com/chat", "model", "private-test-value"),
@@ -92,6 +114,42 @@ class OpenAiCompatibleProviderTest {
                 malformed.replyTo(AiRequest(listOf(AiTurn("user", "hello"))))
             }.message,
         )
+    }
+
+    @Test
+    fun rejectsMalformedJsonNumbersInProviderResponse() = runTest {
+        val provider = OpenAiCompatibleProvider(
+            OpenAiConfig("https://example.com/chat", "model", "test-only"),
+            AiHttpTransport { _, _, _ ->
+                HttpResult(
+                    200,
+                    """{"choices":[{"message":{"content":"looks fine"}}],"usage":{"total_tokens":01}}""",
+                )
+            },
+        )
+
+        assertEquals(
+            "The provider returned an invalid response.",
+            assertFailsWithSuspend<AiProviderException> {
+                provider.replyTo(AiRequest(listOf(AiTurn("user", "hello"))))
+            }.message,
+        )
+    }
+
+    @Test
+    fun reportsRateLimitsWithoutLeakingProviderResponseBody() = runTest {
+        val provider = OpenAiCompatibleProvider(
+            OpenAiConfig("https://example.com/chat", "model", "secret-value"),
+            AiHttpTransport { _, _, _ -> HttpResult(429, "private provider quota payload") },
+        )
+
+        val error = assertFailsWithSuspend<AiProviderException> {
+            provider.replyTo(AiRequest(listOf(AiTurn("user", "hello"))))
+        }
+
+        assertTrue(error.message.orEmpty().contains("rate limit"))
+        assertTrue(!error.message.orEmpty().contains("private provider quota payload"))
+        assertTrue(!error.message.orEmpty().contains("secret-value"))
     }
 
     private inline fun <reified T : Throwable> assertFailsWithSync(block: () -> Unit): T {

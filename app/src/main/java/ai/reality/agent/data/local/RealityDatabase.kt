@@ -11,8 +11,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         MessageEntity::class,
         MemoryEntity::class,
         TaskEntity::class,
+        CodingProjectEntity::class,
+        CodingTaskEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class RealityDatabase : RoomDatabase() {
@@ -20,6 +22,8 @@ abstract class RealityDatabase : RoomDatabase() {
     abstract fun messageDao(): MessageDao
     abstract fun memoryDao(): MemoryDao
     abstract fun taskDao(): TaskDao
+    abstract fun codingProjectDao(): CodingProjectDao
+    abstract fun codingTaskDao(): CodingTaskDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -50,6 +54,53 @@ abstract class RealityDatabase : RoomDatabase() {
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_assistant_tasks_state ON assistant_tasks(state)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_assistant_tasks_createdAt ON assistant_tasks(createdAt)")
+            }
+        }
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS coding_projects (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        ownerId TEXT NOT NULL,
+                        name TEXT NOT NULL,
+                        description TEXT NOT NULL,
+                        projectType TEXT NOT NULL,
+                        createdAt INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_coding_projects_ownerId_updatedAt " +
+                        "ON coding_projects(ownerId, updatedAt)",
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS coding_tasks (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        projectId TEXT NOT NULL,
+                        ownerId TEXT NOT NULL,
+                        request TEXT NOT NULL,
+                        status TEXT NOT NULL,
+                        plan TEXT NOT NULL,
+                        result TEXT,
+                        error TEXT,
+                        filesWritten INTEGER NOT NULL,
+                        createdAt INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL,
+                        FOREIGN KEY(projectId) REFERENCES coding_projects(id) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_coding_tasks_projectId_updatedAt " +
+                        "ON coding_tasks(projectId, updatedAt)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_coding_tasks_ownerId_status ON coding_tasks(ownerId, status)",
+                )
             }
         }
     }

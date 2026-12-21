@@ -34,10 +34,12 @@ fun DashboardScreen(
     onOpenMemory: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenActions: () -> Unit,
+    onOpenCodingAgent: () -> Unit,
     onOpenPlannedFeature: (String) -> Unit,
 ) {
     val items = listOf(
         DashboardItem("AI Chat", "Talk with your assistant", "✦", "chat"),
+        DashboardItem("Coding Agent", "Create real project files", "{ }", "coding"),
         DashboardItem("Memory", "Manage memories and history", "⌕", "memory"),
         DashboardItem("Assistant Actions", "Apps, websites, reminders", "↗", "actions"),
         DashboardItem("Voice Assistant", "Speak with the chat assistant", "♫", "chat"),
@@ -104,6 +106,7 @@ fun DashboardScreen(
                             "memory" -> onOpenMemory()
                             "settings" -> onOpenSettings()
                             "actions" -> onOpenActions()
+                            "coding" -> onOpenCodingAgent()
                             else -> onOpenPlannedFeature(item.title)
                         }
                     },

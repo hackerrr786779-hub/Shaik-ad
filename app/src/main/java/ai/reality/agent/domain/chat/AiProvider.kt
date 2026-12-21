@@ -2,9 +2,16 @@ package ai.reality.agent.domain.chat
 
 data class AiTurn(val role: String, val content: String)
 
-data class AiRequest(val turns: List<AiTurn>)
+enum class AiResponseFormat {
+    JSON_OBJECT,
+}
 
-interface AiProvider {
+data class AiRequest(
+    val turns: List<AiTurn>,
+    val responseFormat: AiResponseFormat? = null,
+)
+
+fun interface AiProvider {
     suspend fun replyTo(request: AiRequest): String
 }
 

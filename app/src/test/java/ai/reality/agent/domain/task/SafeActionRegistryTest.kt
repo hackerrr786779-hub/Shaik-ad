@@ -48,6 +48,27 @@ class SafeActionRegistryTest {
         assertTrue(executionCount == 1)
     }
 
+    @Test
+    fun failedActionIsRecordedAndCanBeRetried() = kotlinx.coroutines.runBlocking {
+        val tasks = FakeTasks()
+        var attempts = 0
+        val engine = TaskEngine(tasks, registry, {
+            attempts++
+            if (attempts == 1) error("private executor details")
+            "Opened website."
+        }) { FIXED_NOW }
+        val request = TaskRequest("website_retry", ActionKind.OPEN_WEBSITE, mapOf("url" to "https://example.com"))
+
+        val failed = engine.execute(request, confirmed = false)
+        val retried = engine.execute(request, confirmed = false)
+
+        assertTrue(failed.state == ai.reality.agent.domain.model.TaskState.FAILED)
+        assertTrue(failed.result.orEmpty().contains("could not be completed"))
+        assertTrue(!failed.result.orEmpty().contains("private executor details"))
+        assertTrue(retried.state == ai.reality.agent.domain.model.TaskState.COMPLETED)
+        assertTrue(attempts == 2)
+    }
+
     private fun assertInvalid(kind: ActionKind, parameters: Map<String, String>) {
         val result = runCatching {
             registry.validate(TaskRequest("invalid_1", kind, parameters))
