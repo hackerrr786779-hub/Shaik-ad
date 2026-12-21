@@ -4,9 +4,16 @@ import android.app.Application
 import androidx.room.Room
 import ai.reality.agent.data.local.RealityDatabase
 import ai.reality.agent.data.preferences.SettingsRepository
+import ai.reality.agent.data.preferences.SecureApiKeyStore
 import ai.reality.agent.data.repository.RoomChatRepository
-import ai.reality.agent.domain.chat.LocalDevelopmentProvider
 import ai.reality.agent.domain.chat.SendMessage
+import ai.reality.agent.data.provider.ConfigurableAiProvider
+import ai.reality.agent.data.local.RealityDatabase.Companion.MIGRATION_1_2
+import ai.reality.agent.data.repository.RoomMemoryRepository
+import ai.reality.agent.data.repository.RoomTaskRepository
+import ai.reality.agent.domain.task.TaskEngine
+import ai.reality.agent.actions.AndroidActionRegistry
+import ai.reality.agent.actions.AndroidTaskExecutor
 
 class RealityApplication : Application() {
     lateinit var database: RealityDatabase
@@ -17,6 +24,12 @@ class RealityApplication : Application() {
         private set
     lateinit var settingsRepository: SettingsRepository
         private set
+    lateinit var secureApiKeyStore: SecureApiKeyStore
+        private set
+    lateinit var memoryRepository: RoomMemoryRepository
+        private set
+    lateinit var taskEngine: TaskEngine
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -24,9 +37,20 @@ class RealityApplication : Application() {
             applicationContext,
             RealityDatabase::class.java,
             "reality-ai-agent.db",
-        ).build()
+        ).addMigrations(MIGRATION_1_2).build()
         chatRepository = RoomChatRepository(database.conversationDao(), database.messageDao())
-        sendMessage = SendMessage(chatRepository, LocalDevelopmentProvider())
+        memoryRepository = RoomMemoryRepository(database.memoryDao())
         settingsRepository = SettingsRepository(applicationContext)
+        secureApiKeyStore = SecureApiKeyStore(applicationContext)
+        sendMessage = SendMessage(
+            chatRepository,
+            memoryRepository,
+            ConfigurableAiProvider(settingsRepository, secureApiKeyStore),
+        )
+        taskEngine = TaskEngine(
+            RoomTaskRepository(database.taskDao()),
+            AndroidActionRegistry(applicationContext),
+            AndroidTaskExecutor(applicationContext),
+        )
     }
 }

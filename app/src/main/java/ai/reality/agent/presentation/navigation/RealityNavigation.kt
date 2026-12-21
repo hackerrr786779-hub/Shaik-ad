@@ -12,6 +12,9 @@ import ai.reality.agent.RealityApplication
 import ai.reality.agent.presentation.chat.ChatScreen
 import ai.reality.agent.presentation.chat.ChatViewModel
 import ai.reality.agent.presentation.chat.ChatViewModelFactory
+import ai.reality.agent.presentation.actions.ActionsScreen
+import ai.reality.agent.presentation.actions.ActionsViewModel
+import ai.reality.agent.presentation.actions.ActionsViewModelFactory
 import ai.reality.agent.presentation.dashboard.DashboardScreen
 import ai.reality.agent.presentation.memory.MemoryScreen
 import ai.reality.agent.presentation.memory.MemoryViewModel
@@ -28,6 +31,7 @@ fun RealityNavigation(application: RealityApplication) {
                 onOpenChat = { navController.navigate("chat") },
                 onOpenMemory = { navController.navigate("memory") },
                 onOpenSettings = { navController.navigate("settings") },
+                onOpenActions = { navController.navigate("actions") },
                 onOpenPlannedFeature = { navController.navigate("planned/${Uri.encode(it)}") },
             )
         }
@@ -37,24 +41,33 @@ fun RealityNavigation(application: RealityApplication) {
             )
             ChatScreen(
                 viewModel = chatViewModel,
+                settings = application.settingsRepository,
                 onBack = { navController.popBackStack() },
             )
         }
         composable("memory") {
             val memoryViewModel: MemoryViewModel = viewModel(
-                factory = MemoryViewModelFactory(application.chatRepository),
+                factory = MemoryViewModelFactory(application.chatRepository, application.memoryRepository),
             )
             MemoryScreen(
                 viewModel = memoryViewModel,
                 onBack = { navController.popBackStack() },
             )
         }
+        composable("actions") {
+            val actionsViewModel: ActionsViewModel = viewModel(
+                factory = ActionsViewModelFactory(application.taskEngine),
+            )
+            ActionsScreen(actionsViewModel) { navController.popBackStack() }
+        }
         composable("settings") {
             SettingsScreen(
                 settings = application.settingsRepository,
+                apiKeyStore = application.secureApiKeyStore,
                 onBack = { navController.popBackStack() },
+                onOpenMemory = { navController.navigate("memory") },
                 onClearConversations = {
-                    application.chatRepository.clearAllMessages()
+                    application.chatRepository.clearAllConversations()
                 },
             )
         }

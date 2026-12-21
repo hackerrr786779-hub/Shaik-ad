@@ -33,12 +33,14 @@ fun DashboardScreen(
     onOpenChat: () -> Unit,
     onOpenMemory: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenActions: () -> Unit,
     onOpenPlannedFeature: (String) -> Unit,
 ) {
     val items = listOf(
         DashboardItem("AI Chat", "Talk with your assistant", "✦", "chat"),
-        DashboardItem("Memory", "Search saved conversations", "⌕", "memory"),
-        DashboardItem("Voice Assistant", "Speech tools · planned", "♫", "planned"),
+        DashboardItem("Memory", "Manage memories and history", "⌕", "memory"),
+        DashboardItem("Assistant Actions", "Apps, websites, reminders", "↗", "actions"),
+        DashboardItem("Voice Assistant", "Speak with the chat assistant", "♫", "chat"),
         DashboardItem("Image Studio", "Image tools · planned", "▧", "planned"),
         DashboardItem("Video Studio", "Video tools · planned", "▶", "planned"),
         DashboardItem("Audio Studio", "Audio tools · planned", "◖", "planned"),
@@ -69,7 +71,7 @@ fun DashboardScreen(
             )
         }
         Spacer(Modifier.height(12.dp))
-        Text("Your private, on-device workspace.", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.68f))
+        Text("A personal assistant workspace.", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.68f))
         Spacer(Modifier.height(20.dp))
         Card(
             onClick = onOpenChat,
@@ -88,6 +90,7 @@ fun DashboardScreen(
         Spacer(Modifier.height(8.dp))
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(bottom = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -100,6 +103,7 @@ fun DashboardScreen(
                             "chat" -> onOpenChat()
                             "memory" -> onOpenMemory()
                             "settings" -> onOpenSettings()
+                            "actions" -> onOpenActions()
                             else -> onOpenPlannedFeature(item.title)
                         }
                     },

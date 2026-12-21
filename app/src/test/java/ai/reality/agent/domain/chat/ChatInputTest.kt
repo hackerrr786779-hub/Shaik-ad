@@ -14,4 +14,9 @@ class ChatInputTest {
     fun rejectsBlankMessage() {
         assertNull(ChatInput.normalizedOrNull(" \n "))
     }
+
+    @Test
+    fun rejectsMessagesAboveTheBoundedRequestSize() {
+        assertNull(ChatInput.normalizedOrNull("x".repeat(ChatInput.MAX_MESSAGE_LENGTH + 1)))
+    }
 }

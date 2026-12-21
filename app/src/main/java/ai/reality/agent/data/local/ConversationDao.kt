@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ConversationDao {
@@ -15,4 +16,19 @@ interface ConversationDao {
 
     @Query("SELECT * FROM conversations ORDER BY createdAt DESC")
     suspend fun getAll(): List<ConversationEntity>
+
+    @Query("SELECT * FROM conversations ORDER BY createdAt DESC")
+    fun observeAll(): Flow<List<ConversationEntity>>
+
+    @Query("SELECT COALESCE(MAX(id), 0) + 1 FROM conversations")
+    suspend fun nextId(): Long
+
+    @Insert
+    suspend fun insert(conversation: ConversationEntity)
+
+    @Query("UPDATE conversations SET title = :title WHERE id = :id")
+    suspend fun updateTitle(id: Long, title: String)
+
+    @Query("DELETE FROM conversations WHERE id != 1")
+    suspend fun deleteNonDefault()
 }
