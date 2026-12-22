@@ -35,6 +35,7 @@ fun DashboardScreen(
     onOpenSettings: () -> Unit,
     onOpenActions: () -> Unit,
     onOpenCodingAgent: () -> Unit,
+    onOpenVideoEditor: () -> Unit,
     onOpenPlannedFeature: (String) -> Unit,
 ) {
     val items = listOf(
@@ -44,7 +45,7 @@ fun DashboardScreen(
         DashboardItem("Assistant Actions", "Apps, websites, reminders", "↗", "actions"),
         DashboardItem("Voice Assistant", "Speak with the chat assistant", "♫", "chat"),
         DashboardItem("Image Studio", "Image tools · planned", "▧", "planned"),
-        DashboardItem("Video Studio", "Video tools · planned", "▶", "planned"),
+        DashboardItem("Video Editor", "Pick and preview a video", "▶", "video-editor"),
         DashboardItem("Audio Studio", "Audio tools · planned", "◖", "planned"),
         DashboardItem("YouTube Creator", "Creator tools · planned", "▷", "planned"),
         DashboardItem("Settings", "Theme, language and data", "⚙", "settings"),
@@ -107,6 +108,7 @@ fun DashboardScreen(
                             "settings" -> onOpenSettings()
                             "actions" -> onOpenActions()
                             "coding" -> onOpenCodingAgent()
+                            "video-editor" -> onOpenVideoEditor()
                             else -> onOpenPlannedFeature(item.title)
                         }
                     },
