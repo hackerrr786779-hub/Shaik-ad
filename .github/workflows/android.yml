@@ -36,6 +36,14 @@ jobs:
       - name: Run JVM tests and assemble debug app
         run: ./gradlew testDebugUnitTest assembleDebug --no-daemon
 
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: reality-ai-agent-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Run migration instrumentation test
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
