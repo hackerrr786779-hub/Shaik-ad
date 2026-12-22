@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.map
 
 class RoomMemoryRepository(private val dao: MemoryDao) : MemoryRepository {
     override fun observeMemories(): Flow<List<MemoryEntry>> =
-        dao.observeAll().map { entries -> entries.map(MemoryEntity::toDomain) }
+        dao.observeAll().map { entries -> entries.map { it.toDomain() } }
 
     override suspend fun findRelevant(query: String, limit: Int): List<MemoryEntry> {
         val normalized = query.trim()
@@ -26,7 +26,7 @@ class RoomMemoryRepository(private val dao: MemoryDao) : MemoryRepository {
         terms.forEach { term ->
             dao.findRelevant(term, limit).forEach { matches.putIfAbsent(it.id, it) }
         }
-        return matches.values.take(limit).map(MemoryEntity::toDomain)
+        return matches.values.take(limit).map { it.toDomain() }
     }
 
     override suspend fun addMemory(content: String): Long {

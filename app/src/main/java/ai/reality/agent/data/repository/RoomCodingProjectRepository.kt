@@ -3,6 +3,7 @@ package ai.reality.agent.data.repository
 import ai.reality.agent.data.local.CodingProjectDao
 import ai.reality.agent.data.local.CodingProjectEntity
 import ai.reality.agent.data.local.CodingTaskDao
+import ai.reality.agent.data.local.CodingTaskEntity
 import ai.reality.agent.domain.coding.CodingProjectRepository
 import ai.reality.agent.domain.coding.CodingTaskRepository
 import ai.reality.agent.domain.model.CodingProject
@@ -18,7 +19,7 @@ class RoomCodingProjectRepository(
     private val tasks: CodingTaskDao,
 ) : CodingProjectRepository, CodingTaskRepository {
     override fun observeProjects(ownerId: String): Flow<List<CodingProject>> =
-        projects.observeProjects(ownerId).map { entries -> entries.map(CodingProjectEntity::toDomain) }
+        projects.observeProjects(ownerId).map { entries -> entries.map { it.toDomain() } }
 
     override suspend fun findProject(projectId: String, ownerId: String): CodingProject? =
         projects.findProject(projectId, ownerId)?.toDomain()
@@ -61,7 +62,7 @@ class RoomCodingProjectRepository(
     }
 
     override fun observeTasks(projectId: String, ownerId: String): Flow<List<CodingTask>> =
-        tasks.observeTasks(projectId, ownerId).map { entries -> entries.map(CodingTaskEntity::toDomain) }
+        tasks.observeTasks(projectId, ownerId).map { entries -> entries.map { it.toDomain() } }
 
     override suspend fun findTask(taskId: String, ownerId: String): CodingTask? =
         tasks.findTask(taskId, ownerId)?.toDomain()
