@@ -24,6 +24,7 @@ import ai.reality.agent.presentation.memory.MemoryScreen
 import ai.reality.agent.presentation.memory.MemoryViewModel
 import ai.reality.agent.presentation.memory.MemoryViewModelFactory
 import ai.reality.agent.presentation.settings.SettingsScreen
+import ai.reality.agent.presentation.video.VideoEditorScreen
 import ai.reality.agent.presentation.shared.PlannedFeatureScreen
 
 @Composable
@@ -37,9 +38,11 @@ fun RealityNavigation(application: RealityApplication) {
                 onOpenSettings = { navController.navigate("settings") },
                 onOpenActions = { navController.navigate("actions") },
                 onOpenCodingAgent = { navController.navigate("coding") },
+                onOpenVideoEditor = { navController.navigate("video-editor") },
                 onOpenPlannedFeature = { navController.navigate("planned/${Uri.encode(it)}") },
             )
         }
+        composable("video-editor") { VideoEditorScreen(onBack = { navController.popBackStack() }) }
         composable("chat") {
             val chatViewModel: ChatViewModel = viewModel(
                 factory = ChatViewModelFactory(application.chatRepository, application.sendMessage),
