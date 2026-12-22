@@ -47,7 +47,7 @@ class RoomChatRepository(
         messageDao.getForConversation(conversationId).map { it.toDomain() }
 
     override fun searchMessages(query: String): Flow<List<ChatMessage>> =
-        messageDao.search(query.trim()).map { messages -> messages.map(MessageEntity::toDomain) }
+        messageDao.search(query.trim()).map { messages -> messages.map { it.toDomain() } }
 
     override suspend fun addMessage(conversationId: Long, isUser: Boolean, content: String) {
         addMessage(conversationId, if (isUser) MessageRole.USER else MessageRole.ASSISTANT, content)
