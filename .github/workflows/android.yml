@@ -47,7 +47,7 @@ jobs:
       - name: Run migration instrumentation test
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 30
           arch: x86_64
           profile: pixel_2
           emulator-boot-timeout: 600
