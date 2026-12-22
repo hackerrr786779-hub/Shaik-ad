@@ -12,6 +12,9 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
+    env:
+      # GitHub-hosted runners may not expose KVM; explicitly permit QEMU TCG.
+      ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - name: Check out source
         uses: actions/checkout@v4
