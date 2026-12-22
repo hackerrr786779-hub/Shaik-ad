@@ -27,7 +27,7 @@ class RoomChatRepository(
     }
 
     override fun observeConversations(): Flow<List<Conversation>> =
-        conversationDao.observeAll().map { conversations -> conversations.map(ConversationEntity::toDomain) }
+        conversationDao.observeAll().map { conversations -> conversations.map { it.toDomain() } }
 
     override suspend fun createConversation(): Conversation {
         val id = conversationDao.nextId()
@@ -41,10 +41,10 @@ class RoomChatRepository(
     }
 
     override fun observeMessages(conversationId: Long): Flow<List<ChatMessage>> =
-        messageDao.observeForConversation(conversationId).map { messages -> messages.map(MessageEntity::toDomain) }
+        messageDao.observeForConversation(conversationId).map { messages -> messages.map { it.toDomain() } }
 
     override suspend fun getMessages(conversationId: Long): List<ChatMessage> =
-        messageDao.getForConversation(conversationId).map(MessageEntity::toDomain)
+        messageDao.getForConversation(conversationId).map { it.toDomain() }
 
     override fun searchMessages(query: String): Flow<List<ChatMessage>> =
         messageDao.search(query.trim()).map { messages -> messages.map(MessageEntity::toDomain) }
