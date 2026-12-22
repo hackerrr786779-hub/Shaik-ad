@@ -1,6 +1,7 @@
 package ai.reality.agent.presentation.shared
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -15,7 +16,7 @@ import androidx.compose.ui.graphics.Color
 @Composable
 fun ScreenScaffold(
     title: String,
-    actions: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
     navigationIcon: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -31,6 +32,6 @@ fun ScreenScaffold(
                 ),
             )
         },
-        content = content,
+        content = { innerPadding -> content(innerPadding) },
     )
 }
