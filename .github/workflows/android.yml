@@ -12,6 +12,7 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -53,7 +54,7 @@ jobs:
           avd-name: reality-ai-agent-ci
           force-avd-creation: true
           disable-linux-hw-accel: true
-          emulator-boot-timeout: 900
+          emulator-boot-timeout: 300
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: ./gradlew connectedDebugAndroidTest --no-daemon
