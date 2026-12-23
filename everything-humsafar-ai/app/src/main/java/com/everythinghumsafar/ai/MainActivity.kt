@@ -66,7 +66,7 @@ private fun HumsafarHome() {
                     Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF25204A), Color(0xFF142C3B))), RoundedCornerShape(24.dp)).padding(22.dp)) {
                         Text("HELLO! I'M HUMSAFAR AI", color = Color(0xFFBDB4FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
-                        Text("What can I help\\nyou create today?", color = Color.White, fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold)
+                        Text("What can I help\nyou create today?", color = Color.White, fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
                         Text("Ask, plan, learn, build — one step at a time.", color = Muted, fontSize = 13.sp)
                         Spacer(Modifier.height(18.dp))
