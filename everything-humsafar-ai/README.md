@@ -1,37 +1,47 @@
 # Everything Humsafar AI
 
-A new Android-first multilingual personal AI assistant.
+Android-first, multilingual personal AI assistant. The first delivery target is a reliable Main AI Agent; additional agents and creative studios follow after the core is tested.
 
-Project Vision
+## Project status
 
-Everything Humsafar AI is designed to become a modular personal AI platform with a powerful Main AI Agent.
+**Foundation stage — not a production-ready AI assistant yet.** The current Android app contains a starter Compose screen and project configuration. Chat inference, voice interaction, persistent memory, agent execution, and device automation are not implemented yet.
 
-Core Modules
+## Technology
 
-1. Main AI Agent
-2. Coding Agent
-3. Web Research Agent
-4. Voice Assistant
-5. Android Interaction Agent
-6. AI Video Studio
-7. AI Image Studio
-8. AI Voice and Audio Studio
+- Kotlin and Jetpack Compose
+- Android 10+ (minimum SDK 29)
+- Gradle 8.9 and JDK 17
+- Android Gradle Plugin 8.7.3
+- Kotlin 2.0.21
+- Compose BOM 2024.12.01
 
-Development Priorities
+## Project structure
 
-- Android-first development.
-  - Kotlin and Jetpack Compose.
-- Android 10+ compatibility.
-- Modular and maintainable architecture.
-- Secure API configuration.
-- Real functionality instead of UI-only demonstrations.
+- `app/`: Android application, manifest, resources, and tests
+- `docs/PRODUCT_PLAN.md`: product architecture and staged plan
+- `.github/workflows/everything-humsafar-android.yml`: hosted build, unit-test, and APK-artifact workflow
 
-Current Development Stage
+## Build
 
-Fresh project initialization.
+The GitHub Actions workflow installs Gradle 8.9 and JDK 17, then runs:
 
-The Main AI Agent is the first development priority.
+```sh
+gradle testDebugUnitTest assembleDebug
+```
 
-Important
+The debug APK is uploaded as a workflow artifact after a successful build. A local Gradle wrapper is not currently committed; the hosted workflow intentionally uses the Gradle setup action.
 
-This project is maintained separately from the existing repository files. Existing project files must not be modified or deleted.
+## Security and permissions
+
+Do not commit API keys, passwords, signing keys, or private credentials. Device actions must use Android's user-granted permissions and clearly explain what they do. No hidden control or permission bypass is part of this project.
+
+## Development order
+
+1. Verify foundation build and tests.
+2. Implement Main AI conversation and provider interfaces.
+3. Add secure configuration and bounded conversation state.
+4. Add voice and multilingual interaction.
+5. Add permission-based Android actions.
+6. Build Coding and Research agents, then creative modules.
+
+Existing repository files outside `everything-humsafar-ai/` are kept separate and are not part of this project.
